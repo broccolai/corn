@@ -1,5 +1,6 @@
 package love.broccolai.corn.trove;
 
+import java.util.AbstractList;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Comparator;
@@ -7,21 +8,31 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.RandomAccess;
 import java.util.function.BiFunction;
 import java.util.function.BinaryOperator;
-import java.util.function.Consumer;
 import java.util.function.Function;
 import java.util.function.Predicate;
 import java.util.stream.Collector;
 import org.jspecify.annotations.NullMarked;
 
 @NullMarked
-final class ListBackedTrove<T> implements Trove<T> {
+final class ListBackedTrove<T> extends AbstractList<T> implements Trove<T>, RandomAccess {
 
     private final List<T> source;
 
     ListBackedTrove(final List<T> source) {
         this.source = source;
+    }
+
+    @Override
+    public T get(final int index) {
+        return this.source.get(index);
+    }
+
+    @Override
+    public int size() {
+        return this.source.size();
     }
 
     @Override
@@ -165,13 +176,6 @@ final class ListBackedTrove<T> implements Trove<T> {
         }
 
         return Optional.empty();
-    }
-
-    @Override
-    public void forEach(final Consumer<T> consumer) {
-        for (T entry : this.source) {
-            consumer.accept(entry);
-        }
     }
 
     @Override
