@@ -2,6 +2,7 @@ package love.broccolai.corn.trove;
 
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -115,6 +116,14 @@ final class ListBackedTrove<T> implements Trove<T> {
 
             result.add(type.cast(entry));
         }
+
+        return new ListBackedTrove<>(result);
+    }
+
+    @Override
+    public Trove<T> sorted(final Comparator<? super T> comparator) {
+        List<T> result = new ArrayList<>(this.source);
+        result.sort(comparator);
 
         return new ListBackedTrove<>(result);
     }

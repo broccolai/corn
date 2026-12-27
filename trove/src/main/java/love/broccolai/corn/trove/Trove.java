@@ -2,11 +2,13 @@ package love.broccolai.corn.trove;
 
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.Comparator;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import java.util.StringJoiner;
 import java.util.function.BiFunction;
 import java.util.function.BinaryOperator;
 import java.util.function.Consumer;
@@ -21,6 +23,17 @@ public interface Trove<T> {
 
     static <T> Trove<T> of(Collection<T> collection) {
         return new ListBackedTrove<>(new ArrayList<>(collection));
+    }
+
+    static <T> Trove<T> of(T[] entries) {
+        return new ListBackedTrove<>(List.of(entries));
+    }
+
+    static <T> Trove<T> concat(Collection<? extends T> first, Collection<? extends T> second) {
+        List<T> entries = new ArrayList<>(first);
+        entries.addAll(second);
+
+        return new ListBackedTrove<>(entries);
     }
 
     <R> Trove<R> map(Function<T, R> mapper);
@@ -47,7 +60,25 @@ public interface Trove<T> {
 
     Trove<T> filter(Predicate<T> predicate);
 
+    default Trove<T> filterNot(Predicate<T> predicate) {
+        return this.filter(predicate.negate());
+    }
+
     <I> Trove<I> filterIsInstance(Class<I> type);
+
+    default Trove<T> filterNotInstance(Class<?> type) {
+        return this.filterNot(type::isInstance);
+    }
+
+    Trove<T> sorted(Comparator<? super T> comparator);
+
+    default String joinToString(CharSequence separator, Function<T, ? extends CharSequence> transform) {
+        StringJoiner result = new StringJoiner(separator);
+
+        this.forEach(entry -> result.add(transform.apply(entry)));
+
+        return result.toString();
+    }
 
     T average(T identity, BinaryOperator<T> accumulator, BiFunction<T, Integer, T> divider);
 
