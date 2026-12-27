@@ -2,9 +2,11 @@ package love.broccolai.corn.trove;
 
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.function.BiFunction;
 import java.util.function.BinaryOperator;
 import java.util.function.Consumer;
@@ -29,7 +31,19 @@ public interface Trove<T> {
 
     T reduce(T identity, BinaryOperator<T> accumulator);
 
-    <R> Map<R, Collection<T>> group(Function<T, R> grouper);
+    <K> Map<K, T> associateBy(Function<T, K> key);
+
+    <K> Map<K, List<T>> group(Function<T, K> grouper);
+
+    default Trove<T> distinct() {
+        return this.distinctBy(Function.identity());
+    }
+
+    default <K> Trove<T> distinctBy(Function<T, K> key) {
+        Set<K> seen = new HashSet<>();
+
+        return this.filter(entry -> seen.add(key.apply(entry)));
+    }
 
     Trove<T> filter(Predicate<T> predicate);
 
@@ -43,11 +57,19 @@ public interface Trove<T> {
 
     Optional<T> first(Predicate<T> predicate);
 
+    default <I> Optional<I> firstOfType(Class<I> type) {
+        return this.first(type::isInstance).map(type::cast);
+    }
+
     default Optional<T> last() {
         return this.last(Predicates.alwaysTrue());
     }
 
     Optional<T> last(Predicate<T> predicate);
+
+    default <I> Optional<I> lastOfType(Class<I> type) {
+        return this.last(type::isInstance).map(type::cast);
+    }
 
     void forEach(Consumer<T> consumer);
 

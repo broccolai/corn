@@ -2,7 +2,7 @@ package love.broccolai.corn.trove;
 
 import java.util.ArrayList;
 import java.util.Collection;
-import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -68,20 +68,25 @@ final class ListBackedTrove<T> implements Trove<T> {
     }
 
     @Override
-    public <R> Map<R, Collection<T>> group(final Function<T, R> grouper) {
-        Map<R, Collection<T>> output = new HashMap<>();
+    public <K> Map<K, T> associateBy(final Function<T, K> key) {
+        Map<K, T> entries = new LinkedHashMap<>();
 
         for (T entry : this.source) {
-            R type = grouper.apply(entry);
-            output.putIfAbsent(type, new ArrayList<>());
-
-            Collection<T> current = output.get(type);
-            current.add(entry);
-
-            output.put(type, current);
+            entries.put(key.apply(entry), entry);
         }
 
-        return output;
+        return entries;
+    }
+
+    @Override
+    public <K> Map<K, List<T>> group(final Function<T, K> grouper) {
+        Map<K, List<T>> groups = new LinkedHashMap<>();
+
+        for (T entry : this.source) {
+            groups.computeIfAbsent(grouper.apply(entry), _ -> new ArrayList<>()).add(entry);
+        }
+
+        return groups;
     }
 
     @Override
