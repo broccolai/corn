@@ -58,6 +58,10 @@ public interface Trove<T> extends List<T> {
 
     <K> Map<K, List<T>> group(Function<T, K> grouper);
 
+    default <V> Lookup<T, V> resolve(Function<? super Trove<T>, Map<T, V>> provider) {
+        return new Lookup<T, V>(this).resolve(provider);
+    }
+
     default Trove<T> distinct() {
         return this.distinctBy(Function.identity());
     }
